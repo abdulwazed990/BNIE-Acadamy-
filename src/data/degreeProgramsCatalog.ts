@@ -1,4 +1,5 @@
 import { SemesterResult, SubjectGrade, getDiplomaGradePointFromMarks, getDiplomaLetterGrade } from "../types";
+import { distributeDegreeSemesterGrades } from "../lib/diplomaGradeDistributor";
 
 export interface DegreeCourse {
   id?: string;
@@ -158,24 +159,63 @@ export const DEGREE_PROGRAMS_CATALOG: DegreeProgram[] = [
       "Modern British & American Drama"
     ],
     defaultCourses: [
-      { subjectCode: "ENG-101", subjectName: "Introduction to Poetry & Drama", credits: 3, period: "1st Semester", defaultMarks: 76 },
-      { subjectCode: "ENG-102", subjectName: "Introduction to Prose & Fiction", credits: 3, period: "1st Semester", defaultMarks: 78 },
-      { subjectCode: "ENG-103", subjectName: "Remedial English Grammar & Writing", credits: 3, period: "1st Semester", defaultMarks: 82 },
-      { subjectCode: "ENG-201", subjectName: "Romantic Poetry: Wordsworth to Keats", credits: 3, period: "2nd Semester", defaultMarks: 80 },
-      { subjectCode: "ENG-202", subjectName: "Victorian Literature & Society", credits: 3, period: "2nd Semester", defaultMarks: 81 },
-      { subjectCode: "ENG-203", subjectName: "History of English Language", credits: 3, period: "2nd Semester", defaultMarks: 77 },
-      { subjectCode: "ENG-301", subjectName: "16th & 17th Century Drama", credits: 3, period: "3rd Semester", defaultMarks: 83 },
-      { subjectCode: "ENG-302", subjectName: "Shakespeare: Tragedies & Comedies", credits: 3, period: "3rd Semester", defaultMarks: 85 },
-      { subjectCode: "ENG-401", subjectName: "18th Century Prose & Fiction", credits: 3, period: "4th Semester", defaultMarks: 79 },
-      { subjectCode: "ENG-402", subjectName: "Phonetics & Phonology", credits: 3, period: "4th Semester", defaultMarks: 84 },
-      { subjectCode: "ENG-501", subjectName: "20th Century British Poetry", credits: 3, period: "5th Semester", defaultMarks: 82 },
-      { subjectCode: "ENG-502", subjectName: "20th Century Novel & Modernism", credits: 3, period: "5th Semester", defaultMarks: 80 },
-      { subjectCode: "ENG-601", subjectName: "American Literature: 19th & 20th Century", credits: 3, period: "6th Semester", defaultMarks: 85 },
-      { subjectCode: "ENG-602", subjectName: "Literary Theory & Criticism", credits: 3, period: "6th Semester", defaultMarks: 83 },
-      { subjectCode: "ENG-701", subjectName: "Post-Colonial Literature in English", credits: 3, period: "7th Semester", defaultMarks: 86 },
-      { subjectCode: "ENG-702", subjectName: "Applied Linguistics & ELT Methodology", credits: 3, period: "7th Semester", defaultMarks: 84 },
-      { subjectCode: "ENG-801", subjectName: "Translation Studies & Comparative Literature", credits: 3, period: "8th Semester", defaultMarks: 87 },
-      { subjectCode: "ENG-802", subjectName: "Graduation Dissertation / Monograph & Comprehensive Viva", credits: 3, period: "8th Semester", defaultMarks: 90 }
+      // 1st Semester (5 Subjects)
+      { subjectCode: "ENG-101", subjectName: "Introduction to Poetry", credits: 3, period: "1st Semester", defaultMarks: 78 },
+      { subjectCode: "ENG-102", subjectName: "Introduction to Prose", credits: 3, period: "1st Semester", defaultMarks: 80 },
+      { subjectCode: "ENG-103", subjectName: "English Grammar", credits: 3, period: "1st Semester", defaultMarks: 82 },
+      { subjectCode: "ENG-104", subjectName: "Academic Writing", credits: 3, period: "1st Semester", defaultMarks: 76 },
+      { subjectCode: "ENG-105", subjectName: "Bangladesh Studies", credits: 3, period: "1st Semester", defaultMarks: 84 },
+
+      // 2nd Semester (5 Subjects)
+      { subjectCode: "ENG-201", subjectName: "Introduction to Drama", credits: 3, period: "2nd Semester", defaultMarks: 81 },
+      { subjectCode: "ENG-202", subjectName: "English Fiction", credits: 3, period: "2nd Semester", defaultMarks: 79 },
+      { subjectCode: "ENG-203", subjectName: "History of English", credits: 3, period: "2nd Semester", defaultMarks: 77 },
+      { subjectCode: "ENG-204", subjectName: "Phonetics and Phonology", credits: 3, period: "2nd Semester", defaultMarks: 83 },
+      { subjectCode: "ENG-205", subjectName: "Classical Literature", credits: 3, period: "2nd Semester", defaultMarks: 80 },
+
+      // 3rd Semester (5 Subjects)
+      { subjectCode: "ENG-301", subjectName: "Elizabethan Drama", credits: 3, period: "3rd Semester", defaultMarks: 82 },
+      { subjectCode: "ENG-302", subjectName: "16th Century Poetry", credits: 3, period: "3rd Semester", defaultMarks: 84 },
+      { subjectCode: "ENG-303", subjectName: "17th Century Prose", credits: 3, period: "3rd Semester", defaultMarks: 79 },
+      { subjectCode: "ENG-304", subjectName: "English Morphology", credits: 3, period: "3rd Semester", defaultMarks: 81 },
+      { subjectCode: "ENG-305", subjectName: "Western Philosophy", credits: 3, period: "3rd Semester", defaultMarks: 80 },
+
+      // 4th Semester (5 Subjects)
+      { subjectCode: "ENG-401", subjectName: "William Shakespeare", credits: 3, period: "4th Semester", defaultMarks: 85 },
+      { subjectCode: "ENG-402", subjectName: "Romantic Poetry", credits: 3, period: "4th Semester", defaultMarks: 83 },
+      { subjectCode: "ENG-403", subjectName: "18th Century Novel", credits: 3, period: "4th Semester", defaultMarks: 80 },
+      { subjectCode: "ENG-404", subjectName: "English Syntax", credits: 3, period: "4th Semester", defaultMarks: 84 },
+      { subjectCode: "ENG-405", subjectName: "Literary Criticism", credits: 3, period: "4th Semester", defaultMarks: 82 },
+
+      // 5th Semester (5 Subjects)
+      { subjectCode: "ENG-501", subjectName: "Victorian Poetry", credits: 3, period: "5th Semester", defaultMarks: 84 },
+      { subjectCode: "ENG-502", subjectName: "Victorian Novel", credits: 3, period: "5th Semester", defaultMarks: 81 },
+      { subjectCode: "ENG-503", subjectName: "19th Century Prose", credits: 3, period: "5th Semester", defaultMarks: 79 },
+      { subjectCode: "ENG-504", subjectName: "Sociolinguistics", credits: 3, period: "5th Semester", defaultMarks: 85 },
+      { subjectCode: "ENG-505", subjectName: "European Literature", credits: 3, period: "5th Semester", defaultMarks: 83 },
+
+      // 6th Semester (5 Subjects)
+      { subjectCode: "ENG-601", subjectName: "Modern Poetry", credits: 3, period: "6th Semester", defaultMarks: 86 },
+      { subjectCode: "ENG-602", subjectName: "Modern Drama", credits: 3, period: "6th Semester", defaultMarks: 84 },
+      { subjectCode: "ENG-603", subjectName: "Modern Novel", credits: 3, period: "6th Semester", defaultMarks: 82 },
+      { subjectCode: "ENG-604", subjectName: "American Poetry", credits: 3, period: "6th Semester", defaultMarks: 85 },
+      { subjectCode: "ENG-605", subjectName: "Applied Linguistics", credits: 3, period: "6th Semester", defaultMarks: 87 },
+
+      // 7th Semester (5 Subjects)
+      { subjectCode: "ENG-701", subjectName: "American Fiction", credits: 3, period: "7th Semester", defaultMarks: 86 },
+      { subjectCode: "ENG-702", subjectName: "Literary Theory", credits: 3, period: "7th Semester", defaultMarks: 84 },
+      { subjectCode: "ENG-703", subjectName: "Postcolonial Literature", credits: 3, period: "7th Semester", defaultMarks: 88 },
+      { subjectCode: "ENG-704", subjectName: "ELT Methodology", credits: 3, period: "7th Semester", defaultMarks: 85 },
+      { subjectCode: "ENG-705", subjectName: "Research Methodology", credits: 3, period: "7th Semester", defaultMarks: 87 },
+
+      // 8th Semester (7 Subjects)
+      { subjectCode: "ENG-801", subjectName: "World Literature", credits: 3, period: "8th Semester", defaultMarks: 87 },
+      { subjectCode: "ENG-802", subjectName: "Translation Studies", credits: 3, period: "8th Semester", defaultMarks: 86 },
+      { subjectCode: "ENG-803", subjectName: "Cultural Studies", credits: 3, period: "8th Semester", defaultMarks: 85 },
+      { subjectCode: "ENG-804", subjectName: "South Asian Writing", credits: 3, period: "8th Semester", defaultMarks: 88 },
+      { subjectCode: "ENG-805", subjectName: "Discourse Analysis", credits: 3, period: "8th Semester", defaultMarks: 86 },
+      { subjectCode: "ENG-806", subjectName: "Research Monograph", credits: 3, period: "8th Semester", defaultMarks: 90 },
+      { subjectCode: "ENG-807", subjectName: "Comprehensive Viva", credits: 3, period: "8th Semester", defaultMarks: 92 }
     ]
   },
   {
@@ -403,63 +443,63 @@ export const DEGREE_PROGRAMS_CATALOG: DegreeProgram[] = [
       "Taxation, Fiscal Law & Computerized Accounting Systems"
     ],
     defaultCourses: [
-      // YEAR 1 — SEMESTER 1 (15 Credits)
-      { subjectCode: "AIS 1101", subjectName: "Introduction to Financial Accounting", credits: 3, period: "1st Semester", defaultMarks: 82 },
+      // YEAR 1 — SEMESTER 1 (5 Subjects, 15 Credits)
+      { subjectCode: "AIS 1101", subjectName: "Financial Accounting", credits: 3, period: "1st Semester", defaultMarks: 82 },
       { subjectCode: "AIS 1102", subjectName: "Introduction to Business", credits: 3, period: "1st Semester", defaultMarks: 80 },
-      { subjectCode: "AIS 1103", subjectName: "Computer Concepts and Applications", credits: 3, period: "1st Semester", defaultMarks: 84 },
-      { subjectCode: "AIS 1104", subjectName: "Mathematics for Business Decisions-I", credits: 3, period: "1st Semester", defaultMarks: 78 },
+      { subjectCode: "AIS 1103", subjectName: "Computer Applications", credits: 3, period: "1st Semester", defaultMarks: 84 },
+      { subjectCode: "AIS 1104", subjectName: "Business Mathematics-I", credits: 3, period: "1st Semester", defaultMarks: 78 },
       { subjectCode: "AIS 1105", subjectName: "Business Communication", credits: 3, period: "1st Semester", defaultMarks: 85 },
 
-      // YEAR 1 — SEMESTER 2 (15 Credits)
+      // YEAR 1 — SEMESTER 2 (5 Subjects, 15 Credits)
       { subjectCode: "AIS 1201", subjectName: "Intermediate Accounting", credits: 3, period: "2nd Semester", defaultMarks: 83 },
       { subjectCode: "AIS 1202", subjectName: "Microeconomics", credits: 3, period: "2nd Semester", defaultMarks: 79 },
-      { subjectCode: "AIS 1203", subjectName: "Management and Organizational Behavior", credits: 3, period: "2nd Semester", defaultMarks: 81 },
-      { subjectCode: "AIS 1204", subjectName: "Mathematics for Business Decisions-II", credits: 3, period: "2nd Semester", defaultMarks: 80 },
+      { subjectCode: "AIS 1203", subjectName: "Organizational Behavior", credits: 3, period: "2nd Semester", defaultMarks: 81 },
+      { subjectCode: "AIS 1204", subjectName: "Business Mathematics-II", credits: 3, period: "2nd Semester", defaultMarks: 80 },
       { subjectCode: "AIS 1205", subjectName: "Bangladesh Studies", credits: 3, period: "2nd Semester", defaultMarks: 86 },
 
-      // YEAR 2 — SEMESTER 3 (15 Credits)
-      { subjectCode: "AIS 2101", subjectName: "Advanced Financial Accounting-I", credits: 3, period: "3rd Semester", defaultMarks: 84 },
+      // YEAR 2 — SEMESTER 3 (5 Subjects, 15 Credits)
+      { subjectCode: "AIS 2101", subjectName: "Advanced Accounting-I", credits: 3, period: "3rd Semester", defaultMarks: 84 },
       { subjectCode: "AIS 2102", subjectName: "Macroeconomics", credits: 3, period: "3rd Semester", defaultMarks: 82 },
-      { subjectCode: "AIS 2103", subjectName: "Programming and Database Management", credits: 3, period: "3rd Semester", defaultMarks: 85 },
-      { subjectCode: "AIS 2104", subjectName: "General Science and Environment", credits: 3, period: "3rd Semester", defaultMarks: 83 },
+      { subjectCode: "AIS 2103", subjectName: "Database Management", credits: 3, period: "3rd Semester", defaultMarks: 85 },
+      { subjectCode: "AIS 2104", subjectName: "Environmental Science", credits: 3, period: "3rd Semester", defaultMarks: 83 },
       { subjectCode: "AIS 2105", subjectName: "Business Statistics-I", credits: 3, period: "3rd Semester", defaultMarks: 81 },
 
-      // YEAR 2 — SEMESTER 4 (15 Credits)
-      { subjectCode: "AIS 2201", subjectName: "Advanced Financial Accounting-II", credits: 3, period: "4th Semester", defaultMarks: 85 },
+      // YEAR 2 — SEMESTER 4 (5 Subjects, 15 Credits)
+      { subjectCode: "AIS 2201", subjectName: "Advanced Accounting-II", credits: 3, period: "4th Semester", defaultMarks: 85 },
       { subjectCode: "AIS 2202", subjectName: "Financial Management", credits: 3, period: "4th Semester", defaultMarks: 82 },
       { subjectCode: "AIS 2203", subjectName: "Cost Accounting", credits: 3, period: "4th Semester", defaultMarks: 86 },
-      { subjectCode: "AIS 2204", subjectName: "Marketing", credits: 3, period: "4th Semester", defaultMarks: 84 },
+      { subjectCode: "AIS 2204", subjectName: "Principles of Marketing", credits: 3, period: "4th Semester", defaultMarks: 84 },
       { subjectCode: "AIS 2205", subjectName: "Business Statistics-II", credits: 3, period: "4th Semester", defaultMarks: 83 },
 
-      // YEAR 3 — SEMESTER 5 (15 Credits)
+      // YEAR 3 — SEMESTER 5 (5 Subjects, 15 Credits)
       { subjectCode: "AIS 3101", subjectName: "Management Accounting", credits: 3, period: "5th Semester", defaultMarks: 85 },
       { subjectCode: "AIS 3102", subjectName: "Banking and Insurance", credits: 3, period: "5th Semester", defaultMarks: 82 },
       { subjectCode: "AIS 3103", subjectName: "Audit and Assurance", credits: 3, period: "5th Semester", defaultMarks: 86 },
-      { subjectCode: "AIS 3104", subjectName: "Income Tax: Laws and Practice", credits: 3, period: "5th Semester", defaultMarks: 84 },
-      { subjectCode: "AIS 3105", subjectName: "Business Laws", credits: 3, period: "5th Semester", defaultMarks: 85 },
+      { subjectCode: "AIS 3104", subjectName: "Income Tax Law", credits: 3, period: "5th Semester", defaultMarks: 84 },
+      { subjectCode: "AIS 3105", subjectName: "Business Law", credits: 3, period: "5th Semester", defaultMarks: 85 },
 
-      // YEAR 3 — SEMESTER 6 (15 Credits)
-      { subjectCode: "AIS 3201", subjectName: "Forensic Accounting and Fraud Investigation", credits: 3, period: "6th Semester", defaultMarks: 87 },
+      // YEAR 3 — SEMESTER 6 (5 Subjects, 15 Credits)
+      { subjectCode: "AIS 3201", subjectName: "Forensic Accounting", credits: 3, period: "6th Semester", defaultMarks: 87 },
       { subjectCode: "AIS 3202", subjectName: "Corporate Finance", credits: 3, period: "6th Semester", defaultMarks: 84 },
-      { subjectCode: "AIS 3203", subjectName: "Accounting Information Systems", credits: 3, period: "6th Semester", defaultMarks: 86 },
-      { subjectCode: "AIS 3204", subjectName: "VAT and Cross-border Taxation", credits: 3, period: "6th Semester", defaultMarks: 83 },
-      { subjectCode: "AIS 3205", subjectName: "Corporate Laws, Governance and Secretarial Practices", credits: 3, period: "6th Semester", defaultMarks: 85 },
+      { subjectCode: "AIS 3203", subjectName: "Accounting Info Systems", credits: 3, period: "6th Semester", defaultMarks: 86 },
+      { subjectCode: "AIS 3204", subjectName: "VAT and Taxation", credits: 3, period: "6th Semester", defaultMarks: 83 },
+      { subjectCode: "AIS 3205", subjectName: "Corporate Governance", credits: 3, period: "6th Semester", defaultMarks: 85 },
 
-      // YEAR 4 — SEMESTER 7 (15 Credits)
-      { subjectCode: "AIS 4101", subjectName: "Advanced Management Accounting", credits: 3, period: "7th Semester", defaultMarks: 86 },
-      { subjectCode: "AIS 4102", subjectName: "Financial Market and Investment Analysis", credits: 3, period: "7th Semester", defaultMarks: 85 },
-      { subjectCode: "AIS 4103", subjectName: "IT Governance and Information System Audit", credits: 3, period: "7th Semester", defaultMarks: 88 },
-      { subjectCode: "AIS 4104", subjectName: "Supply Chain and Operation Management", credits: 3, period: "7th Semester", defaultMarks: 84 },
-      { subjectCode: "AIS 4105", subjectName: "Public Sector Accounting and Financial Management", credits: 3, period: "7th Semester", defaultMarks: 86 },
+      // YEAR 4 — SEMESTER 7 (5 Subjects, 15 Credits)
+      { subjectCode: "AIS 4101", subjectName: "Adv. Management Accounting", credits: 3, period: "7th Semester", defaultMarks: 86 },
+      { subjectCode: "AIS 4102", subjectName: "Investment Analysis", credits: 3, period: "7th Semester", defaultMarks: 85 },
+      { subjectCode: "AIS 4103", subjectName: "Information System Audit", credits: 3, period: "7th Semester", defaultMarks: 88 },
+      { subjectCode: "AIS 4104", subjectName: "Supply Chain Management", credits: 3, period: "7th Semester", defaultMarks: 84 },
+      { subjectCode: "AIS 4105", subjectName: "Public Sector Accounting", credits: 3, period: "7th Semester", defaultMarks: 86 },
 
-      // YEAR 4 — SEMESTER 8 (21 Credits: 5 courses of 3 credits + Internship 3 credits + Combined Oral Exam 3 credits)
+      // YEAR 4 — SEMESTER 8 (7 Subjects, 21 Credits)
       { subjectCode: "AIS 4201", subjectName: "Accounting Theory", credits: 3, period: "8th Semester", defaultMarks: 88 },
-      { subjectCode: "AIS 4202", subjectName: "Business Analysis and Valuation", credits: 3, period: "8th Semester", defaultMarks: 87 },
+      { subjectCode: "AIS 4202", subjectName: "Business Valuation", credits: 3, period: "8th Semester", defaultMarks: 87 },
       { subjectCode: "AIS 4203", subjectName: "Data Analytics", credits: 3, period: "8th Semester", defaultMarks: 89 },
       { subjectCode: "AIS 4204", subjectName: "Strategic Management", credits: 3, period: "8th Semester", defaultMarks: 86 },
       { subjectCode: "AIS 4205", subjectName: "Research Methodology", credits: 3, period: "8th Semester", defaultMarks: 88 },
-      { subjectCode: "AIS 4206", subjectName: "Internship Project Paper", credits: 3, period: "8th Semester", defaultMarks: 90 },
-      { subjectCode: "AIS 4207", subjectName: "Combined Annual Oral Examination (4 Sessions)", credits: 3, period: "8th Semester", defaultMarks: 92 }
+      { subjectCode: "AIS 4206", subjectName: "Internship Project", credits: 3, period: "8th Semester", defaultMarks: 90 },
+      { subjectCode: "AIS 4207", subjectName: "Comprehensive Viva", credits: 3, period: "8th Semester", defaultMarks: 92 }
     ]
   },
   {
@@ -478,14 +518,63 @@ export const DEGREE_PROGRAMS_CATALOG: DegreeProgram[] = [
       "Supply Chain & Operations Management"
     ],
     defaultCourses: [
-      { subjectCode: "MGT-101", subjectName: "Fundamentals of Business Management", credits: 3, period: "1st Semester", defaultMarks: 82 },
-      { subjectCode: "MGT-201", subjectName: "Organizational Behavior & Group Dynamics", credits: 3, period: "2nd Semester", defaultMarks: 80 },
-      { subjectCode: "MGT-301", subjectName: "Human Resource Planning & Talent Acquisition", credits: 3, period: "3rd Semester", defaultMarks: 85 },
-      { subjectCode: "MGT-401", subjectName: "Industrial Relations & Labor Law of Bangladesh", credits: 3, period: "4th Semester", defaultMarks: 83 },
-      { subjectCode: "MGT-501", subjectName: "Operations & Quality Management (TQM)", credits: 3, period: "5th Semester", defaultMarks: 84 },
-      { subjectCode: "MGT-601", subjectName: "Entrepreneurship & Small Business Management", credits: 3, period: "6th Semester", defaultMarks: 87 },
-      { subjectCode: "MGT-701", subjectName: "Strategic Corporate Management", credits: 3, period: "7th Semester", defaultMarks: 88 },
-      { subjectCode: "MGT-801", subjectName: "Industry Internship Report & Comprehensive Viva", credits: 3, period: "8th Semester", defaultMarks: 90 }
+      // 1st Semester (5 Subjects)
+      { subjectCode: "MGT-101", subjectName: "Business Management", credits: 3, period: "1st Semester", defaultMarks: 82 },
+      { subjectCode: "MGT-102", subjectName: "Financial Accounting", credits: 3, period: "1st Semester", defaultMarks: 80 },
+      { subjectCode: "MGT-103", subjectName: "Business Communication", credits: 3, period: "1st Semester", defaultMarks: 84 },
+      { subjectCode: "MGT-104", subjectName: "Business Mathematics", credits: 3, period: "1st Semester", defaultMarks: 78 },
+      { subjectCode: "MGT-105", subjectName: "Computer Applications", credits: 3, period: "1st Semester", defaultMarks: 85 },
+
+      // 2nd Semester (5 Subjects)
+      { subjectCode: "MGT-201", subjectName: "Organizational Behavior", credits: 3, period: "2nd Semester", defaultMarks: 81 },
+      { subjectCode: "MGT-202", subjectName: "Microeconomics", credits: 3, period: "2nd Semester", defaultMarks: 79 },
+      { subjectCode: "MGT-203", subjectName: "Principles of Marketing", credits: 3, period: "2nd Semester", defaultMarks: 83 },
+      { subjectCode: "MGT-204", subjectName: "Business Statistics", credits: 3, period: "2nd Semester", defaultMarks: 80 },
+      { subjectCode: "MGT-205", subjectName: "Bangladesh Studies", credits: 3, period: "2nd Semester", defaultMarks: 86 },
+
+      // 3rd Semester (5 Subjects)
+      { subjectCode: "MGT-301", subjectName: "Human Resource Management", credits: 3, period: "3rd Semester", defaultMarks: 85 },
+      { subjectCode: "MGT-302", subjectName: "Macroeconomics", credits: 3, period: "3rd Semester", defaultMarks: 81 },
+      { subjectCode: "MGT-303", subjectName: "Management Accounting", credits: 3, period: "3rd Semester", defaultMarks: 83 },
+      { subjectCode: "MGT-304", subjectName: "Business Law", credits: 3, period: "3rd Semester", defaultMarks: 82 },
+      { subjectCode: "MGT-305", subjectName: "Information Systems", credits: 3, period: "3rd Semester", defaultMarks: 84 },
+
+      // 4th Semester (5 Subjects)
+      { subjectCode: "MGT-401", subjectName: "Operations Management", credits: 3, period: "4th Semester", defaultMarks: 84 },
+      { subjectCode: "MGT-402", subjectName: "Corporate Finance", credits: 3, period: "4th Semester", defaultMarks: 82 },
+      { subjectCode: "MGT-403", subjectName: "Labor Law", credits: 3, period: "4th Semester", defaultMarks: 83 },
+      { subjectCode: "MGT-404", subjectName: "Cost Accounting", credits: 3, period: "4th Semester", defaultMarks: 85 },
+      { subjectCode: "MGT-405", subjectName: "Research Methodology", credits: 3, period: "4th Semester", defaultMarks: 86 },
+
+      // 5th Semester (5 Subjects)
+      { subjectCode: "MGT-501", subjectName: "Industrial Relations", credits: 3, period: "5th Semester", defaultMarks: 84 },
+      { subjectCode: "MGT-502", subjectName: "Entrepreneurship", credits: 3, period: "5th Semester", defaultMarks: 87 },
+      { subjectCode: "MGT-503", subjectName: "Supply Chain Management", credits: 3, period: "5th Semester", defaultMarks: 83 },
+      { subjectCode: "MGT-504", subjectName: "Leadership Studies", credits: 3, period: "5th Semester", defaultMarks: 86 },
+      { subjectCode: "MGT-505", subjectName: "Banking and Insurance", credits: 3, period: "5th Semester", defaultMarks: 82 },
+
+      // 6th Semester (5 Subjects)
+      { subjectCode: "MGT-601", subjectName: "Total Quality Management", credits: 3, period: "6th Semester", defaultMarks: 85 },
+      { subjectCode: "MGT-602", subjectName: "Training and Development", credits: 3, period: "6th Semester", defaultMarks: 84 },
+      { subjectCode: "MGT-603", subjectName: "Compensation Management", credits: 3, period: "6th Semester", defaultMarks: 86 },
+      { subjectCode: "MGT-604", subjectName: "International Business", credits: 3, period: "6th Semester", defaultMarks: 83 },
+      { subjectCode: "MGT-605", subjectName: "Project Management", credits: 3, period: "6th Semester", defaultMarks: 88 },
+
+      // 7th Semester (5 Subjects)
+      { subjectCode: "MGT-701", subjectName: "Strategic Management", credits: 3, period: "7th Semester", defaultMarks: 88 },
+      { subjectCode: "MGT-702", subjectName: "Change Management", credits: 3, period: "7th Semester", defaultMarks: 85 },
+      { subjectCode: "MGT-703", subjectName: "Corporate Governance", credits: 3, period: "7th Semester", defaultMarks: 86 },
+      { subjectCode: "MGT-704", subjectName: "E-Business Management", credits: 3, period: "7th Semester", defaultMarks: 84 },
+      { subjectCode: "MGT-705", subjectName: "Conflict Resolution", credits: 3, period: "7th Semester", defaultMarks: 87 },
+
+      // 8th Semester (7 Subjects)
+      { subjectCode: "MGT-801", subjectName: "Strategic HR Management", credits: 3, period: "8th Semester", defaultMarks: 88 },
+      { subjectCode: "MGT-802", subjectName: "Business Ethics", credits: 3, period: "8th Semester", defaultMarks: 86 },
+      { subjectCode: "MGT-803", subjectName: "Decision Science", credits: 3, period: "8th Semester", defaultMarks: 87 },
+      { subjectCode: "MGT-804", subjectName: "Global Management", credits: 3, period: "8th Semester", defaultMarks: 85 },
+      { subjectCode: "MGT-805", subjectName: "Business Policy", credits: 3, period: "8th Semester", defaultMarks: 89 },
+      { subjectCode: "MGT-806", subjectName: "Internship Report", credits: 3, period: "8th Semester", defaultMarks: 90 },
+      { subjectCode: "MGT-807", subjectName: "Comprehensive Viva", credits: 3, period: "8th Semester", defaultMarks: 92 }
     ]
   },
   {
@@ -504,14 +593,63 @@ export const DEGREE_PROGRAMS_CATALOG: DegreeProgram[] = [
       "Islamic Banking & Non-Banking Financial Institutions"
     ],
     defaultCourses: [
-      { subjectCode: "FIN-101", subjectName: "Principles of Business Finance", credits: 3, period: "1st Semester", defaultMarks: 83 },
-      { subjectCode: "FIN-201", subjectName: "Financial Mathematics & Capital Valuation", credits: 3, period: "2nd Semester", defaultMarks: 85 },
-      { subjectCode: "FIN-301", subjectName: "Financial Markets, Institutions & Money Markets", credits: 3, period: "3rd Semester", defaultMarks: 82 },
-      { subjectCode: "FIN-401", subjectName: "Commercial Bank Management & Lending Policies", credits: 3, period: "4th Semester", defaultMarks: 86 },
-      { subjectCode: "FIN-501", subjectName: "Investment Analysis & Portfolio Management", credits: 3, period: "5th Semester", defaultMarks: 88 },
-      { subjectCode: "FIN-601", subjectName: "Islamic Banking & Financial Instruments", credits: 3, period: "6th Semester", defaultMarks: 87 },
-      { subjectCode: "FIN-701", subjectName: "International Financial Management", credits: 3, period: "7th Semester", defaultMarks: 89 },
-      { subjectCode: "FIN-801", subjectName: "Bank Internship, Financial Project & Final Viva", credits: 3, period: "8th Semester", defaultMarks: 93 }
+      // 1st Semester (5 Subjects)
+      { subjectCode: "FIN-101", subjectName: "Principles of Finance", credits: 3, period: "1st Semester", defaultMarks: 83 },
+      { subjectCode: "FIN-102", subjectName: "Financial Accounting", credits: 3, period: "1st Semester", defaultMarks: 81 },
+      { subjectCode: "FIN-103", subjectName: "Business Communication", credits: 3, period: "1st Semester", defaultMarks: 84 },
+      { subjectCode: "FIN-104", subjectName: "Business Mathematics", credits: 3, period: "1st Semester", defaultMarks: 79 },
+      { subjectCode: "FIN-105", subjectName: "Computer Applications", credits: 3, period: "1st Semester", defaultMarks: 85 },
+
+      // 2nd Semester (5 Subjects)
+      { subjectCode: "FIN-201", subjectName: "Financial Mathematics", credits: 3, period: "2nd Semester", defaultMarks: 85 },
+      { subjectCode: "FIN-202", subjectName: "Microeconomics", credits: 3, period: "2nd Semester", defaultMarks: 80 },
+      { subjectCode: "FIN-203", subjectName: "Organizational Behavior", credits: 3, period: "2nd Semester", defaultMarks: 82 },
+      { subjectCode: "FIN-204", subjectName: "Business Statistics", credits: 3, period: "2nd Semester", defaultMarks: 83 },
+      { subjectCode: "FIN-205", subjectName: "Bangladesh Studies", credits: 3, period: "2nd Semester", defaultMarks: 86 },
+
+      // 3rd Semester (5 Subjects)
+      { subjectCode: "FIN-301", subjectName: "Financial Markets", credits: 3, period: "3rd Semester", defaultMarks: 82 },
+      { subjectCode: "FIN-302", subjectName: "Macroeconomics", credits: 3, period: "3rd Semester", defaultMarks: 81 },
+      { subjectCode: "FIN-303", subjectName: "Corporate Finance", credits: 3, period: "3rd Semester", defaultMarks: 85 },
+      { subjectCode: "FIN-304", subjectName: "Cost Accounting", credits: 3, period: "3rd Semester", defaultMarks: 84 },
+      { subjectCode: "FIN-305", subjectName: "Business Law", credits: 3, period: "3rd Semester", defaultMarks: 83 },
+
+      // 4th Semester (5 Subjects)
+      { subjectCode: "FIN-401", subjectName: "Commercial Banking", credits: 3, period: "4th Semester", defaultMarks: 86 },
+      { subjectCode: "FIN-402", subjectName: "Capital Budgeting", credits: 3, period: "4th Semester", defaultMarks: 84 },
+      { subjectCode: "FIN-403", subjectName: "Money and Banking", credits: 3, period: "4th Semester", defaultMarks: 83 },
+      { subjectCode: "FIN-404", subjectName: "Principles of Marketing", credits: 3, period: "4th Semester", defaultMarks: 82 },
+      { subjectCode: "FIN-405", subjectName: "Research Methodology", credits: 3, period: "4th Semester", defaultMarks: 85 },
+
+      // 5th Semester (5 Subjects)
+      { subjectCode: "FIN-501", subjectName: "Investment Analysis", credits: 3, period: "5th Semester", defaultMarks: 88 },
+      { subjectCode: "FIN-502", subjectName: "Insurance and Risk", credits: 3, period: "5th Semester", defaultMarks: 84 },
+      { subjectCode: "FIN-503", subjectName: "Financial Institutions", credits: 3, period: "5th Semester", defaultMarks: 85 },
+      { subjectCode: "FIN-504", subjectName: "Management Accounting", credits: 3, period: "5th Semester", defaultMarks: 86 },
+      { subjectCode: "FIN-505", subjectName: "Auditing Principles", credits: 3, period: "5th Semester", defaultMarks: 83 },
+
+      // 6th Semester (5 Subjects)
+      { subjectCode: "FIN-601", subjectName: "Islamic Banking", credits: 3, period: "6th Semester", defaultMarks: 87 },
+      { subjectCode: "FIN-602", subjectName: "Portfolio Management", credits: 3, period: "6th Semester", defaultMarks: 86 },
+      { subjectCode: "FIN-603", subjectName: "Credit Management", credits: 3, period: "6th Semester", defaultMarks: 84 },
+      { subjectCode: "FIN-604", subjectName: "Corporate Taxation", credits: 3, period: "6th Semester", defaultMarks: 83 },
+      { subjectCode: "FIN-605", subjectName: "Financial Derivatives", credits: 3, period: "6th Semester", defaultMarks: 85 },
+
+      // 7th Semester (5 Subjects)
+      { subjectCode: "FIN-701", subjectName: "International Finance", credits: 3, period: "7th Semester", defaultMarks: 89 },
+      { subjectCode: "FIN-702", subjectName: "Financial Modeling", credits: 3, period: "7th Semester", defaultMarks: 87 },
+      { subjectCode: "FIN-703", subjectName: "Real Estate Finance", credits: 3, period: "7th Semester", defaultMarks: 84 },
+      { subjectCode: "FIN-704", subjectName: "Central Banking", credits: 3, period: "7th Semester", defaultMarks: 86 },
+      { subjectCode: "FIN-705", subjectName: "Corporate Governance", credits: 3, period: "7th Semester", defaultMarks: 85 },
+
+      // 8th Semester (7 Subjects)
+      { subjectCode: "FIN-801", subjectName: "Bank Management", credits: 3, period: "8th Semester", defaultMarks: 88 },
+      { subjectCode: "FIN-802", subjectName: "FinTech Systems", credits: 3, period: "8th Semester", defaultMarks: 87 },
+      { subjectCode: "FIN-803", subjectName: "Valuation Theory", credits: 3, period: "8th Semester", defaultMarks: 89 },
+      { subjectCode: "FIN-804", subjectName: "Strategic Finance", credits: 3, period: "8th Semester", defaultMarks: 86 },
+      { subjectCode: "FIN-805", subjectName: "Microfinance Studies", credits: 3, period: "8th Semester", defaultMarks: 85 },
+      { subjectCode: "FIN-806", subjectName: "Internship Project", credits: 3, period: "8th Semester", defaultMarks: 91 },
+      { subjectCode: "FIN-807", subjectName: "Comprehensive Viva", credits: 3, period: "8th Semester", defaultMarks: 93 }
     ]
   },
   {
@@ -530,14 +668,63 @@ export const DEGREE_PROGRAMS_CATALOG: DegreeProgram[] = [
       "Strategic Marketing & Supply Chain Logistics"
     ],
     defaultCourses: [
-      { subjectCode: "MKT-101", subjectName: "Principles of Marketing Management", credits: 3, period: "1st Semester", defaultMarks: 84 },
-      { subjectCode: "MKT-201", subjectName: "Consumer Psychology & Buyer Behavior", credits: 3, period: "2nd Semester", defaultMarks: 82 },
-      { subjectCode: "MKT-301", subjectName: "Brand Planning & Equity Management", credits: 3, period: "3rd Semester", defaultMarks: 85 },
-      { subjectCode: "MKT-401", subjectName: "Advertising, Media & Public Relations", credits: 3, period: "4th Semester", defaultMarks: 86 },
-      { subjectCode: "MKT-501", subjectName: "Digital Marketing, Social Media & Analytics", credits: 3, period: "5th Semester", defaultMarks: 89 },
-      { subjectCode: "MKT-601", subjectName: "Distribution Logistics & Retail Management", credits: 3, period: "6th Semester", defaultMarks: 83 },
-      { subjectCode: "MKT-701", subjectName: "International & Export Marketing", credits: 3, period: "7th Semester", defaultMarks: 87 },
-      { subjectCode: "MKT-801", subjectName: "Marketing Practicum Internship & Viva", credits: 3, period: "8th Semester", defaultMarks: 91 }
+      // 1st Semester (5 Subjects)
+      { subjectCode: "MKT-101", subjectName: "Principles of Marketing", credits: 3, period: "1st Semester", defaultMarks: 84 },
+      { subjectCode: "MKT-102", subjectName: "Introduction to Business", credits: 3, period: "1st Semester", defaultMarks: 81 },
+      { subjectCode: "MKT-103", subjectName: "Business Communication", credits: 3, period: "1st Semester", defaultMarks: 83 },
+      { subjectCode: "MKT-104", subjectName: "Financial Accounting", credits: 3, period: "1st Semester", defaultMarks: 80 },
+      { subjectCode: "MKT-105", subjectName: "Computer Applications", credits: 3, period: "1st Semester", defaultMarks: 85 },
+
+      // 2nd Semester (5 Subjects)
+      { subjectCode: "MKT-201", subjectName: "Consumer Behavior", credits: 3, period: "2nd Semester", defaultMarks: 82 },
+      { subjectCode: "MKT-202", subjectName: "Microeconomics", credits: 3, period: "2nd Semester", defaultMarks: 79 },
+      { subjectCode: "MKT-203", subjectName: "Business Statistics", credits: 3, period: "2nd Semester", defaultMarks: 81 },
+      { subjectCode: "MKT-204", subjectName: "Organizational Behavior", credits: 3, period: "2nd Semester", defaultMarks: 83 },
+      { subjectCode: "MKT-205", subjectName: "Bangladesh Studies", credits: 3, period: "2nd Semester", defaultMarks: 86 },
+
+      // 3rd Semester (5 Subjects)
+      { subjectCode: "MKT-301", subjectName: "Brand Management", credits: 3, period: "3rd Semester", defaultMarks: 85 },
+      { subjectCode: "MKT-302", subjectName: "Macroeconomics", credits: 3, period: "3rd Semester", defaultMarks: 82 },
+      { subjectCode: "MKT-303", subjectName: "Marketing Research", credits: 3, period: "3rd Semester", defaultMarks: 84 },
+      { subjectCode: "MKT-304", subjectName: "Business Law", credits: 3, period: "3rd Semester", defaultMarks: 81 },
+      { subjectCode: "MKT-305", subjectName: "Management Accounting", credits: 3, period: "3rd Semester", defaultMarks: 83 },
+
+      // 4th Semester (5 Subjects)
+      { subjectCode: "MKT-401", subjectName: "Advertising Management", credits: 3, period: "4th Semester", defaultMarks: 86 },
+      { subjectCode: "MKT-402", subjectName: "Sales Management", credits: 3, period: "4th Semester", defaultMarks: 84 },
+      { subjectCode: "MKT-403", subjectName: "Corporate Finance", credits: 3, period: "4th Semester", defaultMarks: 82 },
+      { subjectCode: "MKT-404", subjectName: "Services Marketing", credits: 3, period: "4th Semester", defaultMarks: 85 },
+      { subjectCode: "MKT-405", subjectName: "Business Ethics", credits: 3, period: "4th Semester", defaultMarks: 83 },
+
+      // 5th Semester (5 Subjects)
+      { subjectCode: "MKT-501", subjectName: "Digital Marketing", credits: 3, period: "5th Semester", defaultMarks: 89 },
+      { subjectCode: "MKT-502", subjectName: "Social Media Analytics", credits: 3, period: "5th Semester", defaultMarks: 86 },
+      { subjectCode: "MKT-503", subjectName: "E-Commerce Strategy", credits: 3, period: "5th Semester", defaultMarks: 85 },
+      { subjectCode: "MKT-504", subjectName: "Public Relations", credits: 3, period: "5th Semester", defaultMarks: 84 },
+      { subjectCode: "MKT-505", subjectName: "Product Management", credits: 3, period: "5th Semester", defaultMarks: 87 },
+
+      // 6th Semester (5 Subjects)
+      { subjectCode: "MKT-601", subjectName: "Retail Management", credits: 3, period: "6th Semester", defaultMarks: 83 },
+      { subjectCode: "MKT-602", subjectName: "Supply Chain Logistics", credits: 3, period: "6th Semester", defaultMarks: 85 },
+      { subjectCode: "MKT-603", subjectName: "B2B Marketing", credits: 3, period: "6th Semester", defaultMarks: 84 },
+      { subjectCode: "MKT-604", subjectName: "Pricing Strategy", credits: 3, period: "6th Semester", defaultMarks: 86 },
+      { subjectCode: "MKT-605", subjectName: "Entrepreneurship", credits: 3, period: "6th Semester", defaultMarks: 88 },
+
+      // 7th Semester (5 Subjects)
+      { subjectCode: "MKT-701", subjectName: "International Marketing", credits: 3, period: "7th Semester", defaultMarks: 87 },
+      { subjectCode: "MKT-702", subjectName: "Export Management", credits: 3, period: "7th Semester", defaultMarks: 85 },
+      { subjectCode: "MKT-703", subjectName: "Customer Relationship", credits: 3, period: "7th Semester", defaultMarks: 86 },
+      { subjectCode: "MKT-704", subjectName: "Marketing Analytics", credits: 3, period: "7th Semester", defaultMarks: 88 },
+      { subjectCode: "MKT-705", subjectName: "Strategic Management", credits: 3, period: "7th Semester", defaultMarks: 84 },
+
+      // 8th Semester (7 Subjects)
+      { subjectCode: "MKT-801", subjectName: "Global Branding", credits: 3, period: "8th Semester", defaultMarks: 88 },
+      { subjectCode: "MKT-802", subjectName: "Distribution Channels", credits: 3, period: "8th Semester", defaultMarks: 86 },
+      { subjectCode: "MKT-803", subjectName: "Integrated Marketing", credits: 3, period: "8th Semester", defaultMarks: 87 },
+      { subjectCode: "MKT-804", subjectName: "Rural Marketing", credits: 3, period: "8th Semester", defaultMarks: 85 },
+      { subjectCode: "MKT-805", subjectName: "Marketing Policy", credits: 3, period: "8th Semester", defaultMarks: 89 },
+      { subjectCode: "MKT-806", subjectName: "Internship Project", credits: 3, period: "8th Semester", defaultMarks: 90 },
+      { subjectCode: "MKT-807", subjectName: "Comprehensive Viva", credits: 3, period: "8th Semester", defaultMarks: 92 }
     ]
   },
   {
@@ -1018,5 +1205,18 @@ export function generateDefaultSemesterResults(program: DegreeProgram, marksOffs
     });
   }
 
-  return results;
+  // Deterministic, realistic CGPA per program (3.42 - 3.82) so generated subjects & semesters
+  // always show authentic variation (B, B+, A-, A, A+) instead of uniform 4.00s.
+  let codeHash = 0;
+  for (let i = 0; i < program.code.length; i++) {
+    codeHash = (codeHash * 31 + program.code.charCodeAt(i)) % 100;
+  }
+  const baseRealisticCgpa = 3.44 + (codeHash % 24) * 0.01 + marksOffset * 0.04;
+  const targetRealisticCgpa = Math.min(3.84, Math.max(3.15, Math.round(baseRealisticCgpa * 100) / 100));
+
+  return distributeDegreeSemesterGrades(
+    results,
+    targetRealisticCgpa,
+    `${program.code}-${marksOffset}-${program.defaultCourses.length}`
+  );
 }

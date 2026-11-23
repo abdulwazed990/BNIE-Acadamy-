@@ -104,6 +104,7 @@ export interface Student {
   secureToken?: string; // Secure high-entropy verification token
   subjects: SubjectGrade[];
   finalGpa: number; // calculated automatically (CGPA on 4.00 scale for Degree/Honours/Masters/Diploma, 5.00 for SSC/HSC)
+  isManualCgpa?: boolean; // true when administrator manually sets/overrides final CGPA
   totalMarks?: number; // total obtained marks
   totalFullMarks?: number; // total full marks e.g. 1600 or 1200
   percentage?: number; // percentage of obtained marks

@@ -33,6 +33,7 @@ import {
   DEFAULT_DEGREE_PASS_HISTORICAL_RULES,
   AcademicResultCalculation 
 } from "../lib/academicResultEngine";
+import { distributeDegreeSemesterGrades } from "../lib/diplomaGradeDistributor";
 import { 
   generateAutomaticRollNumber,
   generateAutomaticRegistrationNumber,
@@ -175,6 +176,13 @@ export default function DegreeStudentForm({
   // Manual Override states with audit safety
   const [isManualRollOverride, setIsManualRollOverride] = useState(false);
   const [isManualRegOverride, setIsManualRegOverride] = useState(false);
+  const [isManualCgpa, setIsManualCgpa] = useState<boolean>(Boolean(existingStudent?.isManualCgpa));
+  const [manualCgpaInput, setManualCgpaInput] = useState<string>(
+    existingStudent?.finalGpa && existingStudent.finalGpa > 0 ? existingStudent.finalGpa.toFixed(2) : "3.65"
+  );
+  const [targetCgpaInput, setTargetCgpaInput] = useState<string>(
+    existingStudent?.finalGpa && existingStudent.finalGpa > 0 ? existingStudent.finalGpa.toFixed(2) : "3.65"
+  );
   const [auditLog, setAuditLog] = useState<Array<{ action: string; timestamp: string; details: string; changedBy?: string }>>(
     existingStudent?.auditLog || []
   );
@@ -657,6 +665,29 @@ export default function DegreeStudentForm({
 
   // Calculate CGPA dynamically from semesters
   const calculatedCgpa = calculateDegreeCgpa(semesters);
+  const parsedManualCgpa = parseFloat(manualCgpaInput);
+  const effectiveCgpa = isManualCgpa && !isNaN(parsedManualCgpa)
+    ? Math.min(4.00, Math.max(0, Math.round(parsedManualCgpa * 100) / 100))
+    : calculatedCgpa;
+
+  // Distribute realistic varied marks & grade points across all subjects to match a target CGPA
+  const handleDistributeRealisticCgpa = () => {
+    const targetVal = parseFloat(targetCgpaInput);
+    if (isNaN(targetVal) || targetVal < 0 || targetVal > 4.00) {
+      alert("Please enter a valid CGPA between 0.00 and 4.00.");
+      return;
+    }
+    const roundedTarget = Math.round(targetVal * 100) / 100;
+    const distributed = distributeDegreeSemesterGrades(
+      semesters,
+      roundedTarget,
+      `${rollNumber || "bnie"}-${selectedProgramCode}-${Date.now()}`
+    );
+    setSemesters(distributed);
+    if (isManualCgpa) {
+      setManualCgpaInput(roundedTarget.toFixed(2));
+    }
+  };
 
   // Calculate total program credits
   const totalProgramCredits = semesters.reduce(
@@ -886,13 +917,21 @@ export default function DegreeStudentForm({
           ? Category.HONOURS 
           : Category.MASTERS;
 
-      const finalGpaValue = calculatedCgpa;
+      const isDivisionMode = academicLevel === "Degree Pass" || (academicLevel === "Honours" && isHonoursDivisionSystem);
+
+      if (!isDivisionMode && isManualCgpa) {
+        const manualVal = parseFloat(manualCgpaInput);
+        if (isNaN(manualVal) || manualVal < 0 || manualVal > 4.00) {
+          setErrorMessage("Manual CGPA must be between 0.00 and 4.00.");
+          setIsSaving(false);
+          return;
+        }
+      }
+
+      const finalGpaValue = effectiveCgpa;
       const totalFullMarksSum = flattenedSubjects.reduce((sum, s) => sum + (s.fullMarks || 100), 0);
       const totalMarksSum = flattenedSubjects.reduce((sum, s) => sum + (s.marks || 0), 0);
       const percentageValue = totalFullMarksSum > 0 ? Math.round((totalMarksSum / totalFullMarksSum) * 1000) / 10 : 0;
-
-      // Determine active evaluation mode based on Honours toggle or Degree Pass level
-      const isDivisionMode = academicLevel === "Degree Pass" || (academicLevel === "Honours" && isHonoursDivisionSystem);
 
       let effectiveGradingSystem: "Class" | "Division" | "GPA" = gradingSystem;
       let finalResultStanding = resultStatus;
@@ -907,9 +946,9 @@ export default function DegreeStudentForm({
             : "Third Class / Pass Degree";
         } else {
           effectiveGradingSystem = "GPA";
-          finalResultStanding = calculatedCgpa >= 3.0 
+          finalResultStanding = finalGpaValue >= 3.0 
             ? "First Class / High Standing" 
-            : calculatedCgpa >= 2.25 
+            : finalGpaValue >= 2.25 
             ? "Second Class / Good Standing" 
             : "Passed";
         }
@@ -942,6 +981,7 @@ export default function DegreeStudentForm({
         secureToken: existingStudent?.secureToken || generateSecureToken(),
         subjects: flattenedSubjects,
         finalGpa: isDivisionMode ? 0 : finalGpaValue,
+        isManualCgpa: isDivisionMode ? false : isManualCgpa,
         totalMarks: totalMarksSum,
         totalFullMarks: totalFullMarksSum,
         percentage: percentageValue,
@@ -2144,10 +2184,10 @@ export default function DegreeStudentForm({
                   <div className="flex items-center gap-3">
                     <div className="bg-white px-3 py-1.5 rounded-xl border border-gray-200 text-right">
                       <span className="text-[10px] text-gray-500 uppercase font-bold block">
-                        {isDivisionModeActive ? "Division Standing" : "Final Cumulative CGPA"}
+                        {isDivisionModeActive ? "Division Standing" : isManualCgpa ? "Final CGPA (Manual)" : "Final Cumulative CGPA"}
                       </span>
                       <span className={`text-base font-black ${isDivisionModeActive ? "font-serif text-amber-800 text-xs sm:text-sm" : "font-mono text-[#006a4e]"}`}>
-                        {isDivisionModeActive ? calc.divisionOrClass : `${calculatedCgpa.toFixed(2)} / 4.00`}
+                        {isDivisionModeActive ? calc.divisionOrClass : `${effectiveCgpa.toFixed(2)} / 4.00`}
                       </span>
                     </div>
 
@@ -2163,6 +2203,86 @@ export default function DegreeStudentForm({
                     </button>
                   </div>
                 </div>
+
+                {/* Manual CGPA & Realistic Subject Points Distribution Controls */}
+                {!isDivisionModeActive && (
+                  <div className="bg-emerald-50/70 border border-emerald-200 rounded-xl p-3.5 grid grid-cols-1 lg:grid-cols-2 gap-4 items-end">
+                    {/* Auto-distribute varied realistic marks/GPAs across all subjects for target CGPA */}
+                    <div className="space-y-1.5">
+                      <label className="text-[11px] font-bold text-emerald-950 block">
+                        Target CGPA → Realistic Varied Subject Marks &amp; Points (0.00 – 4.00)
+                      </label>
+                      <div className="flex flex-wrap sm:flex-nowrap items-center gap-2">
+                        <input
+                          type="number"
+                          step="0.01"
+                          min="0.00"
+                          max="4.00"
+                          value={targetCgpaInput}
+                          onChange={(e) => setTargetCgpaInput(e.target.value)}
+                          placeholder="e.g. 3.65"
+                          className="w-28 bg-white border border-emerald-300 rounded-lg px-2.5 py-1.5 text-xs font-mono font-bold text-gray-900 focus:border-[#006a4e] focus:outline-hidden"
+                        />
+                        <button
+                          type="button"
+                          onClick={handleDistributeRealisticCgpa}
+                          className="bg-[#006a4e] hover:bg-[#00563f] text-white text-xs font-bold px-3.5 py-1.5 rounded-lg transition-colors cursor-pointer shadow-2xs"
+                        >
+                          Apply Realistic Subject Points
+                        </button>
+                      </div>
+                      <p className="text-[10px] text-emerald-800/80">
+                        Automatically varies subject marks &amp; GPAs realistically across semesters (mixed A+, A, A-, B+, B) to match your CGPA.
+                      </p>
+                    </div>
+
+                    {/* Direct Manual CGPA Override Option */}
+                    <div className="space-y-1.5 lg:border-l lg:border-emerald-200 lg:pl-4">
+                      <div className="flex items-center justify-between gap-2">
+                        <label className="inline-flex items-center gap-2 text-[11px] font-bold text-gray-900 cursor-pointer">
+                          <input
+                            type="checkbox"
+                            checked={isManualCgpa}
+                            onChange={(e) => {
+                              const next = e.target.checked;
+                              setIsManualCgpa(next);
+                              if (next && (!manualCgpaInput || parseFloat(manualCgpaInput) === 0)) {
+                                setManualCgpaInput(calculatedCgpa.toFixed(2));
+                              }
+                            }}
+                            className="w-3.5 h-3.5 accent-[#006a4e] rounded cursor-pointer"
+                          />
+                          <span>Manual CGPA Override (সরাসরি CGPA সেট করুন)</span>
+                        </label>
+                        <span className="text-[10px] font-mono text-gray-500">
+                          Auto: {calculatedCgpa.toFixed(2)}
+                        </span>
+                      </div>
+                      <div className="flex items-center gap-2">
+                        <input
+                          type="number"
+                          step="0.01"
+                          min="0.00"
+                          max="4.00"
+                          disabled={!isManualCgpa}
+                          value={isManualCgpa ? manualCgpaInput : calculatedCgpa.toFixed(2)}
+                          onChange={(e) => setManualCgpaInput(e.target.value)}
+                          placeholder="e.g. 3.72"
+                          className={`w-32 border rounded-lg px-2.5 py-1.5 text-xs font-mono font-black focus:outline-hidden ${
+                            isManualCgpa
+                              ? "bg-white border-[#006a4e] text-[#006a4e]"
+                              : "bg-gray-100 border-gray-200 text-gray-500 cursor-not-allowed"
+                          }`}
+                        />
+                        <span className="text-[11px] font-semibold text-gray-600">
+                          {isManualCgpa
+                            ? "Active — Final CGPA will save your exact manual value."
+                            : "Enable checkbox to type exact Final CGPA manually."}
+                        </span>
+                      </div>
+                    </div>
+                  </div>
+                )}
 
                 {/* List of Semesters / Academic Years */}
                 <div className="space-y-4">

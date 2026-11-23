@@ -1,4 +1,4 @@
-import { Category, Student, SubjectGrade, calculateDiplomaGpa } from "../types";
+import { Category, SemesterResult, Student, SubjectGrade, calculateDiplomaGpa, calculateSemesterGpa, getDiplomaLetterGrade } from "../types";
 
 export const VALID_DIPLOMA_GRADE_POINTS = [4.00, 3.75, 3.50, 3.25, 3.00, 2.75, 2.50, 2.25, 2.00] as const;
 
@@ -84,18 +84,23 @@ export function distributeDiplomaSubjectGrades(
 
   // 1. Seed initial varied grade points centered around targetRounded using 0.25 steps
   // Include broader natural offsets (-0.75 to +0.50) so subjects mix A+, A, A-, B+, etc.
-  const offsetPool = [-0.50, -0.25, -0.25, 0.0, 0.25, 0.25, 0.50, -0.75, 0.0, 0.25];
+  const realisticFloor = targetRounded >= 3.45 ? 3.00 : targetRounded >= 3.00 ? 2.75 : 2.00;
+  const offsetPool = [-0.50, -0.25, -0.25, 0.0, 0.25, 0.25, 0.50, -0.50, 0.0, 0.25];
   const gps = subjects.map((_, idx) => {
     const pick = offsetPool[Math.floor(rng() * offsetPool.length)];
-    // Add slight per-year drift so different years naturally vary
-    const yearHint = subjects[idx].year || "";
+    // Add slight per-year / per-semester drift so different periods naturally vary
+    const yearHint = (subjects[idx].year || "").toUpperCase();
     const yearShift =
-      yearHint === "FIRST YEAR" ? -0.25 :
-      yearHint === "SECOND YEAR" ? 0.0 :
-      yearHint === "THIRD YEAR" ? (rng() > 0.5 ? 0.25 : -0.25) :
-      yearHint === "FOURTH YEAR" ? 0.25 : 0.0;
-    const raw = targetRounded + pick + (rng() > 0.6 ? yearShift : 0);
-    return snapToQuarter(raw);
+      yearHint.includes("FIRST") || yearHint.includes("1ST") ? -0.25 :
+      yearHint.includes("SECOND") || yearHint.includes("2ND") ? -0.25 :
+      yearHint.includes("THIRD") || yearHint.includes("3RD") ? (rng() > 0.5 ? 0.25 : -0.25) :
+      yearHint.includes("FOURTH") || yearHint.includes("4TH") ? 0.0 :
+      yearHint.includes("5TH") ? (rng() > 0.4 ? 0.25 : -0.25) :
+      yearHint.includes("6TH") ? 0.0 :
+      yearHint.includes("7TH") ? 0.25 :
+      yearHint.includes("8TH") ? 0.25 : 0.0;
+    const raw = targetRounded + pick + (rng() > 0.55 ? yearShift : 0);
+    return Math.max(realisticFloor, snapToQuarter(raw));
   });
 
   // Ensure initial spread is never uniform when target < 4.00
@@ -147,7 +152,10 @@ export function distributeDiplomaSubjectGrades(
     });
 
     // Pick from top candidates with small randomness to avoid monotonous patterns
-    const candidates = order.filter((idx) => (needIncrease ? gps[idx] < 4.0 : gps[idx] > 2.0));
+    let candidates = order.filter((idx) => (needIncrease ? gps[idx] < 4.0 : gps[idx] > realisticFloor));
+    if (candidates.length === 0 && !needIncrease) {
+      candidates = order.filter((idx) => gps[idx] > 2.0);
+    }
     if (candidates.length === 0) break;
 
     // Select among first few candidates so we don't always modify the same index
@@ -323,4 +331,103 @@ export function normalizeDiplomaStudentGrades(student: Student): { student: Stud
       totalMarks: newTotalMarks,
     },
   };
+}
+
+/**
+ * Distributes realistic, naturally varying marks and grade points across all subjects
+ * of a SemesterResult[] (Honours, BBA, English, Masters) while matching the target CGPA.
+ * Guarantees varied points within semesters and distinct GPAs across semesters when target < 4.00.
+ */
+export function distributeDegreeSemesterGrades(
+  semesters: SemesterResult[],
+  targetCgpa: number,
+  seedKey = "bnie-degree"
+): SemesterResult[] {
+  if (!semesters || semesters.length === 0) return semesters;
+
+  const targetRounded = Math.round(Math.max(0, Math.min(4.0, targetCgpa)) * 100) / 100;
+
+  // Tag each subject with its semester name so year/semester variation kicks in naturally
+  const taggedSubjects: SubjectGrade[] = [];
+  const semCounts: number[] = [];
+
+  for (const sem of semesters) {
+    semCounts.push(sem.subjects.length);
+    for (const sub of sem.subjects) {
+      taggedSubjects.push({
+        ...sub,
+        year: sem.semesterName,
+        credit: sub.credit || sub.credits || 3,
+        credits: sub.credit || sub.credits || 3,
+      });
+    }
+  }
+
+  if (taggedSubjects.length === 0) return semesters;
+
+  // Reuse realistic multi-band grade distributor (returns varied marks & 0.25-step GPs)
+  const distributedFlat = distributeDiplomaSubjectGrades(taggedSubjects, targetRounded, seedKey);
+
+  // Reconstruct SemesterResult[] with updated marks, GP, letterGrade, and recalculated semesterGpa
+  let cursor = 0;
+  return semesters.map((sem, semIdx) => {
+    const count = semCounts[semIdx];
+    const updatedSubjects: SubjectGrade[] = distributedFlat.slice(cursor, cursor + count).map((sub) => {
+      const gp = Math.round((sub.gradePoint || 0) * 100) / 100;
+      return {
+        ...sub,
+        gradePoint: gp,
+        letterGrade: getDiplomaLetterGrade(gp),
+        year: sem.semesterName,
+      };
+    });
+    cursor += count;
+
+    const totalCredits = updatedSubjects.reduce((sum, s) => sum + (s.credit || s.credits || 3), 0);
+    const semGpa = calculateSemesterGpa(updatedSubjects);
+
+    return {
+      ...sem,
+      subjects: updatedSubjects,
+      totalCredits,
+      semesterGpa: semGpa,
+    };
+  });
+}
+
+/**
+ * Checks whether a SemesterResult[] has unrealistically uniform points or identical semester GPAs
+ * (when overall CGPA < 4.00) and automatically varies them realistically while preserving CGPA.
+ */
+export function ensureVariedDegreeSemesters(
+  semesters: SemesterResult[],
+  seedKey = "bnie-degree-default"
+): SemesterResult[] {
+  if (!semesters || semesters.length === 0) return semesters;
+
+  const allSubs = semesters.flatMap((s) => s.subjects);
+  if (allSubs.length < 3) return semesters;
+
+  let totalWeighted = 0;
+  let totalCredits = 0;
+  for (const s of allSubs) {
+    const cr = s.credit || s.credits || 3;
+    totalWeighted += (s.gradePoint || 0) * cr;
+    totalCredits += cr;
+  }
+  const currentCgpa = totalCredits > 0 ? Math.min(4.0, Math.round((totalWeighted / totalCredits) * 100) / 100) : 0;
+
+  if (currentCgpa < 2.0 || currentCgpa >= 4.0) return semesters;
+
+  const distinctSubjectGps = new Set(allSubs.map((s) => Math.round((s.gradePoint || 0) * 100) / 100));
+  const distinctSemGpas = new Set(semesters.map((s) => Math.round((s.semesterGpa || 0) * 100) / 100));
+  const anyUniformMultiSubSem = semesters.some(
+    (s) => s.subjects.length >= 3 && new Set(s.subjects.map((sub) => Math.round((sub.gradePoint || 0) * 100) / 100)).size <= 1
+  );
+
+  if (distinctSubjectGps.size <= 2 || (semesters.length >= 2 && distinctSemGpas.size <= 1) || anyUniformMultiSubSem) {
+    return distributeDegreeSemesterGrades(semesters, currentCgpa, seedKey);
+  }
+
+  return semesters;
 }

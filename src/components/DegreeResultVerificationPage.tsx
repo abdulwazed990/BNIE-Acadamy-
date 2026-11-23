@@ -551,9 +551,18 @@ export default function DegreeResultVerificationPage({
   };
 
   const filteredSemesters = matchedStudent ? getEffectivePeriods(matchedStudent, displayedEndpointPeriod) : [];
-  const { cgpa: computedCgpa, totalCredits: computedTotalCredits } = matchedStudent 
+  const { cgpa: rawComputedCgpa, totalCredits: computedTotalCredits } = matchedStudent 
     ? calculateCgpaUpToPeriod(filteredSemesters) 
     : { cgpa: 0, totalCredits: 0 };
+  const isShowingAllStudentSemesters = Boolean(
+    matchedStudent &&
+    (!matchedStudent.semesterResults ||
+      matchedStudent.semesterResults.length === 0 ||
+      filteredSemesters.length >= matchedStudent.semesterResults.length)
+  );
+  const computedCgpa = (matchedStudent?.isManualCgpa && isShowingAllStudentSemesters && typeof matchedStudent.finalGpa === "number" && matchedStudent.finalGpa > 0)
+    ? matchedStudent.finalGpa
+    : rawComputedCgpa;
 
   // Total full marks and total obtained marks calculations
   const totalFullMarks = matchedStudent?.totalFullMarks || (
