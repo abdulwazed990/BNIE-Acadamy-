@@ -7,9 +7,23 @@ export default defineConfig(() => {
   return {
     plugins: [react(), tailwindcss()],
     resolve: {
+      dedupe: ['react', 'react-dom'],
       alias: {
         '@': path.resolve(__dirname, '.'),
       },
+    },
+    optimizeDeps: {
+      include: [
+        'react',
+        'react-dom',
+        'react-dom/client',
+        'motion/react',
+        'lucide-react',
+        'firebase/app',
+        'firebase/firestore',
+        'firebase/auth',
+        'qrcode.react',
+      ],
     },
     server: {
       host: '0.0.0.0',

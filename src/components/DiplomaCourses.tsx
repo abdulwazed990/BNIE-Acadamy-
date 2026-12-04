@@ -26,6 +26,7 @@ import {
 } from "lucide-react";
 import { motion, AnimatePresence } from "motion/react";
 import { DIPLOMA_COURSES, Course } from "../data/coursesData";
+import ElectricalCurriculumExplorer from "./ElectricalCurriculumExplorer";
 
 function CourseImage({ 
   src, 
@@ -826,7 +827,9 @@ export default function DiplomaCourses({ onBackToHome, onNavigateToVerify }: Dip
                   </div>
 
                   {/* SEMESTER BREAKDOWN (If 4-Year engineering program is chosen) */}
-                  {selectedCourse.semesterBreakdown && (
+                  {selectedCourse.id === "elec-4y" ? (
+                    <ElectricalCurriculumExplorer isAdmin={false} compact={true} />
+                  ) : selectedCourse.semesterBreakdown && (
                     <div className="bg-white border border-gray-200 rounded-2xl p-6 space-y-4">
                       <h3 className="text-sm font-extrabold text-gray-900 uppercase tracking-wider flex items-center space-x-1.5 pb-2 border-b border-gray-150">
                         <Layers className="w-4 h-4 text-emerald-600" />

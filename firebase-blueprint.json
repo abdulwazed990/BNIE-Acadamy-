@@ -62,6 +62,27 @@
         "updatedAt": "string"
       },
       "indexes": []
+    },
+    "diploma_subjects": {
+      "schema": {
+        "id": "string",
+        "technologyCode": "string",
+        "technologyName": "string",
+        "regulation": "string",
+        "yearNumber": "number",
+        "yearLabel": "string",
+        "semesterNumber": "number",
+        "semesterLabel": "string",
+        "subjectCode": "string",
+        "subjectName": "string",
+        "theoryHours": "number",
+        "practicalHours": "number",
+        "credits": "number",
+        "displayOrder": "number",
+        "createdAt": "string",
+        "updatedAt": "string"
+      },
+      "indexes": []
     }
   }
 }

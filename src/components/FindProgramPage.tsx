@@ -1,9 +1,10 @@
 import { useState, useMemo } from "react";
 import { 
   Search, BookOpen, GraduationCap, Clock, Award, ArrowRight, ArrowLeft, 
-  ChevronRight, CheckCircle2, ShieldCheck, Wrench, Cpu, Zap, Building2, Laptop 
+  ChevronRight, CheckCircle2, ShieldCheck, Wrench, Cpu, Zap, Building2, Laptop, X, Layers 
 } from "lucide-react";
 import { motion } from "motion/react";
+import ElectricalCurriculumExplorer from "./ElectricalCurriculumExplorer";
 
 interface FindProgramPageProps {
   onBackToHome: () => void;
@@ -18,6 +19,7 @@ export default function FindProgramPage({
 }: FindProgramPageProps) {
   const [searchQuery, setSearchQuery] = useState("");
   const [selectedLevel, setSelectedLevel] = useState("all");
+  const [showElectricalCurriculumModal, setShowElectricalCurriculumModal] = useState(false);
 
   const programs = [
     {
@@ -42,17 +44,21 @@ export default function FindProgramPage({
     },
     {
       id: "elec_4y",
-      code: "DIP-ELEC-4Y",
-      name: "Diploma in Electrical Engineering",
-      nameBn: "ডিপ্লোমা ইন ইলেকট্রিক্যাল ইঞ্জিনিয়ারিং",
+      code: "BTEB-67 (REG 2022)",
+      name: "Diploma in Electrical Technology (Code 67)",
+      nameBn: "ডিপ্লোমা ইন ইলেকট্রিক্যাল টেকনোলজি (কোড: ৬৭ · প্রবিধান ২০২২)",
       level: "diploma_4y",
-      levelName: "4-Year Diploma in Engineering",
+      levelName: "4-Year Diploma in Engineering (BTEB Probidhan 2022)",
       duration: "4 Years (8 Semesters)",
       resultSystem: "CGPA (Scale 4.00)",
-      totalSubjects: "Core Electrical Circuits, Power Systems & Machine Labs",
-      description: "Focuses on AC/DC machines, transmission, distribution, high voltage engineering, and industrial power automation.",
+      totalSubjects: "49 Verified Subjects across 4 Years / 8 Semesters (159 Credits)",
+      description: "Official BTEB Regulation 2022 Electrical Technology curriculum covering Basic Electricity, Circuits, DC/AC Machines, Power Systems, Switchgear, PLC Automation, and 8th-Semester Industrial Attachment.",
       eligibility: "Minimum SSC / Dakhil / Equivalent pass.",
-      highlights: ["Grid substation practice", "PLC automation", "Industrial attachment"],
+      highlights: [
+        "Technology Code 67 · BTEB Probidhan 2022 verified curriculum",
+        "Year-wise & Semester-wise filterable syllabus with Code/Name search",
+        "Mandatory 8th-semester Industrial Attachment (Code 26781)"
+      ],
       icon: Zap,
       badgeColor: "bg-blue-50 text-blue-700 border-blue-200"
     },
@@ -455,7 +461,17 @@ export default function FindProgramPage({
                   </div>
                 </div>
 
-                <div className="pt-6 mt-4 border-t border-gray-100 flex items-center gap-3">
+                <div className="pt-6 mt-4 border-t border-gray-100 flex flex-wrap items-center gap-2.5">
+                  {prog.id === "elec_4y" && (
+                    <button
+                      type="button"
+                      onClick={() => setShowElectricalCurriculumModal(true)}
+                      className="w-full inline-flex items-center justify-center gap-2 py-2.5 px-4 bg-emerald-50 hover:bg-emerald-100 text-[#006a4e] border border-[#006a4e]/25 rounded-xl text-xs font-bold transition-colors cursor-pointer"
+                    >
+                      <Layers className="w-3.5 h-3.5" />
+                      <span>Browse 8-Semester Curriculum (Code 67 · 2022)</span>
+                    </button>
+                  )}
                   <button
                     type="button"
                     onClick={() => onNavigateToAdmission(prog.id)}
@@ -478,6 +494,34 @@ export default function FindProgramPage({
         </div>
 
       </div>
+
+      {showElectricalCurriculumModal && (
+        <div className="fixed inset-0 z-50 bg-black/60 backdrop-blur-xs flex items-center justify-center p-3 sm:p-6">
+          <div className="bg-gray-50 rounded-2xl border border-gray-200 shadow-2xl w-full max-w-5xl max-h-[90vh] flex flex-col overflow-hidden">
+            <div className="px-4 sm:px-6 py-4 bg-white border-b border-gray-200 flex items-center justify-between gap-3">
+              <div>
+                <h2 className="text-base sm:text-lg font-bold text-gray-950 font-sans">
+                  Electrical Technology (Code 67) — BTEB Regulation 2022 Curriculum
+                </h2>
+                <p className="text-xs text-gray-500">
+                  4 Years · 8 Semesters · Year-wise &amp; Semester-wise Filtering &amp; Search
+                </p>
+              </div>
+              <button
+                type="button"
+                onClick={() => setShowElectricalCurriculumModal(false)}
+                aria-label="Close curriculum modal"
+                className="p-2 bg-gray-100 hover:bg-gray-200 text-gray-700 rounded-xl cursor-pointer"
+              >
+                <X className="w-4 h-4" />
+              </button>
+            </div>
+            <div className="p-4 sm:p-6 overflow-y-auto flex-1">
+              <ElectricalCurriculumExplorer isAdmin={false} compact={true} />
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 }

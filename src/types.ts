@@ -54,6 +54,25 @@ export interface SemesterResult {
   subjects: SubjectGrade[];
 }
 
+export interface DiplomaSubjectRecord {
+  id: string;
+  technologyCode: string; // e.g. "67"
+  technologyName: string; // e.g. "Electrical Technology"
+  regulation: string; // e.g. "2022"
+  yearNumber: 1 | 2 | 3 | 4;
+  yearLabel: "1st Year" | "2nd Year" | "3rd Year" | "4th Year";
+  semesterNumber: 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8;
+  semesterLabel: string; // e.g. "1st Semester" .. "8th Semester"
+  subjectCode: string; // e.g. "26711"
+  subjectName: string; // e.g. "Basic Electricity"
+  theoryHours: number;
+  practicalHours: number;
+  credits: number;
+  displayOrder: number;
+  createdAt: string;
+  updatedAt: string;
+}
+
 export interface AcademicProgramConfig {
   id: string;
   institutionName: string; // e.g. "University of Dhaka", "Rajshahi University", "National University", "Bangladesh National Institute of Education (BNIE)"

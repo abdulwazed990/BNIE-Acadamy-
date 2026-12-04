@@ -25,5 +25,52 @@ service cloud.firestore {
       allow read: if true;
       allow write: if true;
     }
+
+    function isValidSubjectId(id) {
+      return id is string && id.size() >= 3 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function isValidDiplomaSubject(data) {
+      return data.keys().hasAll([
+        'id', 'technologyCode', 'technologyName', 'regulation',
+        'yearNumber', 'yearLabel', 'semesterNumber', 'semesterLabel',
+        'subjectCode', 'subjectName', 'theoryHours', 'practicalHours',
+        'credits', 'displayOrder', 'createdAt', 'updatedAt'
+      ]) &&
+      data.keys().hasOnly([
+        'id', 'technologyCode', 'technologyName', 'regulation',
+        'yearNumber', 'yearLabel', 'semesterNumber', 'semesterLabel',
+        'subjectCode', 'subjectName', 'theoryHours', 'practicalHours',
+        'credits', 'displayOrder', 'createdAt', 'updatedAt'
+      ]) &&
+      data.id is string && data.id.size() >= 3 && data.id.size() <= 128 &&
+      data.technologyCode is string && data.technologyCode.size() >= 1 && data.technologyCode.size() <= 16 &&
+      data.technologyName is string && data.technologyName.size() >= 2 && data.technologyName.size() <= 120 &&
+      data.regulation is string && data.regulation.size() >= 2 && data.regulation.size() <= 24 &&
+      data.yearNumber is int && data.yearNumber >= 1 && data.yearNumber <= 4 &&
+      data.yearLabel is string && data.yearLabel.size() >= 3 && data.yearLabel.size() <= 24 &&
+      data.semesterNumber is int && data.semesterNumber >= 1 && data.semesterNumber <= 8 &&
+      data.semesterLabel is string && data.semesterLabel.size() >= 3 && data.semesterLabel.size() <= 32 &&
+      data.subjectCode is string && data.subjectCode.size() >= 2 && data.subjectCode.size() <= 24 &&
+      data.subjectName is string && data.subjectName.size() >= 2 && data.subjectName.size() <= 160 &&
+      data.theoryHours is number && data.theoryHours >= 0 && data.theoryHours <= 24 &&
+      data.practicalHours is number && data.practicalHours >= 0 && data.practicalHours <= 48 &&
+      data.credits is number && data.credits >= 0.5 && data.credits <= 20 &&
+      data.displayOrder is int && data.displayOrder >= 1 && data.displayOrder <= 999 &&
+      data.createdAt is string && data.createdAt.size() >= 8 && data.createdAt.size() <= 48 &&
+      data.updatedAt is string && data.updatedAt.size() >= 8 && data.updatedAt.size() <= 48;
+    }
+
+    match /diploma_subjects/{subjectId} {
+      allow list: if true;
+      allow get: if isValidSubjectId(subjectId);
+      allow create: if isValidSubjectId(subjectId) && isValidDiplomaSubject(request.resource.data) && request.resource.data.id == subjectId;
+      allow update: if isValidSubjectId(subjectId) && isValidDiplomaSubject(request.resource.data) && request.resource.data.id == subjectId;
+      allow delete: if isValidSubjectId(subjectId);
+    }
+
+    match /test/connection {
+      allow read: if true;
+    }
   }
 }

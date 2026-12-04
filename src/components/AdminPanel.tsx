@@ -12,7 +12,7 @@ import {
   Plus, Edit2, Trash2, Eye, ShieldCheck, LogOut, Search, User, Key, 
   Calendar, FileText, School, Clock, Upload, ArrowRight, Save, X, Image as ImageIcon,
   BookOpen, Tablet, CheckCircle2, Lock, ToggleLeft, ToggleRight, RefreshCw, Unlock,
-  Loader2, AlertCircle, LayoutTemplate, GraduationCap, Landmark
+  Loader2, AlertCircle, LayoutTemplate, GraduationCap, Landmark, Zap
 } from "lucide-react";
 import { motion } from "motion/react";
 import { 
@@ -23,12 +23,15 @@ import LeadershipAdminModule from "./LeadershipAdminModule";
 import HomepageAdminModule from "./HomepageAdminModule";
 import AcademicProgramAdminModule from "./AcademicProgramAdminModule";
 import InstitutionalRecognitionAdminModule from "./InstitutionalRecognitionAdminModule";
+import ElectricalCurriculumExplorer from "./ElectricalCurriculumExplorer";
 import DegreeStudentForm from "./DegreeStudentForm";
 import { 
   generateSchoolRollNumber, 
   generateSchoolRegistrationNumber 
 } from "../lib/academicNumberingService";
 import { distributeDiplomaSubjectGrades, normalizeDiplomaStudentGrades } from "../lib/diplomaGradeDistributor";
+import { toStudentSubjectGrades } from "../data/electrical2022Catalog";
+import { fetchElectrical2022Subjects } from "../lib/diplomaCurriculumService";
 
 interface AdminPanelProps {
   students: Student[];
@@ -56,8 +59,8 @@ export default function AdminPanel({
   const [searchQuery, setSearchQuery] = useState("");
   const [activeCategory, setActiveCategory] = useState<Category | "ALL">("ALL");
 
-  // Admin section tab: "students" | "academic" | "resources" | "leadership" | "homepage" | "recognition"
-  const [adminActiveTab, setAdminActiveTab] = useState<"students" | "academic" | "resources" | "leadership" | "homepage" | "recognition">("students");
+  // Admin section tab: "students" | "academic" | "electrical-2022" | "resources" | "leadership" | "homepage" | "recognition"
+  const [adminActiveTab, setAdminActiveTab] = useState<"students" | "academic" | "electrical-2022" | "resources" | "leadership" | "homepage" | "recognition">("students");
   const [adminHandbooks, setAdminHandbooks] = useState<HandbookItem[]>(() => getStoredHandbooks());
   const [adminEbooks, setAdminEbooks] = useState<EbookItem[]>(() => getStoredEbooks());
 
@@ -899,6 +902,19 @@ export default function AdminPanel({
 
         <button
           type="button"
+          onClick={() => setAdminActiveTab("electrical-2022")}
+          className={`px-4 py-2 rounded-xl text-xs font-bold transition-all cursor-pointer flex items-center gap-2 ${
+            adminActiveTab === "electrical-2022"
+              ? "bg-[#006a4e] text-white shadow-xs"
+              : "bg-gray-100 text-gray-600 hover:bg-gray-200"
+          }`}
+        >
+          <Zap className="w-4 h-4" />
+          <span>Electrical Tech 2022 (Code 67)</span>
+        </button>
+
+        <button
+          type="button"
           onClick={() => setAdminActiveTab("recognition")}
           className={`px-4 py-2 rounded-xl text-xs font-bold transition-all cursor-pointer flex items-center gap-2 ${
             adminActiveTab === "recognition"
@@ -926,6 +942,10 @@ export default function AdminPanel({
 
       {adminActiveTab === "recognition" ? (
         <InstitutionalRecognitionAdminModule />
+      ) : adminActiveTab === "electrical-2022" ? (
+        <div className="mb-10">
+          <ElectricalCurriculumExplorer isAdmin={true} />
+        </div>
       ) : adminActiveTab === "academic" ? (
         <AcademicProgramAdminModule />
       ) : adminActiveTab === "leadership" ? (
@@ -1852,12 +1872,55 @@ export default function AdminPanel({
               <div className="md:col-span-6 space-y-4">
                 <div className="flex items-center justify-between border-b border-gray-200 pb-2">
                   <h4 className="text-xs font-bold text-gray-900 uppercase tracking-wider">
-                    2. Subject Grade Point & Marks Registry
+                    2. Subject Grade Point &amp; Marks Registry
                   </h4>
                   <span className="text-[10px] text-gray-400 font-semibold font-mono">
                     Religion: <span className="text-[#006a4e]">{formReligion}</span>
                   </span>
                 </div>
+
+                {formCategory === Category.DIPLOMA &&
+                  formGroup === Group.ELECTRICAL_ELECTRONICS_ENGINEERING && (
+                    <div className="bg-blue-50/70 border border-blue-200 rounded-xl p-3 flex flex-wrap items-center justify-between gap-2">
+                      <div>
+                        <span className="text-[11px] font-bold text-blue-950 block">
+                          Electrical Technology Regulation Preset
+                        </span>
+                        <span className="text-[10px] text-blue-700">
+                          Load official BTEB 2022 (Code 67) subjects from database or keep legacy 2016 (Code 667).
+                        </span>
+                      </div>
+                      <div className="flex flex-wrap items-center gap-1.5">
+                        <button
+                          type="button"
+                          onClick={async () => {
+                            const records = await fetchElectrical2022Subjects();
+                            const nextSubjects = toStudentSubjectGrades(records, 78);
+                            setFormSubjects(
+                              distributeDiplomaSubjectGrades(nextSubjects, 3.65, `elec-2022-${Date.now()}`)
+                            );
+                          }}
+                          className="px-2.5 py-1.5 bg-[#006a4e] hover:bg-[#00563f] text-white rounded-lg text-[10px] font-bold cursor-pointer"
+                        >
+                          Load BTEB 2022 (Code 67)
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() =>
+                            handleFormCategoryGroupReligionChange(
+                              Category.DIPLOMA,
+                              Group.ELECTRICAL_ELECTRONICS_ENGINEERING,
+                              formReligion,
+                              []
+                            )
+                          }
+                          className="px-2.5 py-1.5 bg-white border border-gray-300 hover:bg-gray-100 text-gray-700 rounded-lg text-[10px] font-bold cursor-pointer"
+                        >
+                          Legacy 2016 (Code 667)
+                        </button>
+                      </div>
+                    </div>
+                  )}
 
                 {/* Quick Result Distribution Board */}
                 <div className="bg-emerald-50/50 border border-emerald-200/60 rounded-xl p-4 space-y-3">

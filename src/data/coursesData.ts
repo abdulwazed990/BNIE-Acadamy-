@@ -1202,25 +1202,25 @@ export const DIPLOMA_COURSES: Course[] = [
   },
   {
     id: "elec-4y",
-    name: "Diploma in Electrical Engineering",
-    bengaliName: "ডিপ্লোমা ইন ইলেকট্রিক্যাল ইঞ্জিনিয়ারিং",
-    shortDescription: "Four-year standard program covering heavy electrical machines, PLC controllers, solar power grids, and high voltage wiring.",
-    fullDescription: "Qualify for senior industrial roles. Study electrical machine designs, high-voltage networks, power transmission, solar grids, and PLCs.",
+    name: "Diploma in Electrical Technology (Code 67)",
+    bengaliName: "ডিপ্লোমা ইন ইলেকট্রিক্যাল টেকনোলজি (কোড: ৬৭ · প্রবিধান ২০২২)",
+    shortDescription: "Four-year BTEB Regulation 2022 program covering electrical circuits, DC/AC machines, power transmission, switchgear, PLC automation, and industrial attachment.",
+    fullDescription: "Complete 4-Year, 8-Semester BTEB Diploma in Engineering Regulation 2022 curriculum for Electrical Technology (Technology Code: 67), integrating laboratory training, project work, and mandatory 8th-semester Industrial Attachment.",
     duration: "4 Years",
     durationCategory: "4-Year",
     category: "Engineering",
     enrollmentFee: 5000,
     totalFee: 82000,
-    certificateType: "Diploma in Engineering (Electrical)",
+    certificateType: "Diploma in Engineering (Electrical Technology · Code 67)",
     eligibility: "SSC passed (with minimum GPA 3.0 in Math/Science)",
     careerOpportunities: ["Sub-Assistant Electrical Engineer", "Power Grid Operator", "PLC System Designer", "Solar System Lead Installer"],
     curriculum: [
-      "Electrical Machines (AC/DC Motors & Transformers)",
-      "Power Transmission, Distribution & Switchgear systems",
-      "Industrial Automation, PLCs & SCADA configurations",
-      "High Voltage Engineering & Electrical Grid safety rules",
-      "Power Plant Operations & Load calculations",
-      "Project work: Smart Grid prototype and panel testing"
+      "Basic Electricity, Circuits-I & Circuits-II with AC/DC Machines",
+      "Power Generation, Transmission & Distribution with Switchgear Protection",
+      "Industrial Electronics, Digital Electronics & Microprocessors",
+      "Electrical & Electronic Measurements and Equipment Maintenance",
+      "Automation Engineering, PLC Systems & C Programming",
+      "8th Semester Industrial Attachment & Comprehensive Project Defense"
     ],
     imageUrl: "https://images.unsplash.com/photo-1621905251189-08b45d6a269e?auto=format&fit=crop&q=80&w=600",
     admissionRequirements: [
@@ -1228,14 +1228,14 @@ export const DIPLOMA_COURSES: Course[] = [
       "Three passport-sized photographs"
     ],
     semesterBreakdown: [
-      { semester: "Semester 1", subjects: ["Electrical Engineering Drawing", "Mathematics-I", "Physics-I", "Chemistry", "Basic Shop Practice"] },
-      { semester: "Semester 2", subjects: ["Mathematics-II", "Electrical Circuits-I", "Electronic Devices", "Programming Basics", "English"] },
-      { semester: "Semester 3", subjects: ["Electrical Circuits-II", "DC Machines", "Mathematics-III", "Physics-II", "Computer Applications"] },
-      { semester: "Semester 4", subjects: ["AC Machines-I", "Digital Electronics", "Electrical Measurements-I", "Network Analysis", "Industrial Electronics"] },
-      { semester: "Semester 5", subjects: ["AC Machines-II", "Transmission & Distribution-I", "Electrical Measurements-II", "PLC & Automation Basics", "Social Science"] },
-      { semester: "Semester 6", subjects: ["Switchgear & Protection", "Power Plant Engineering", "Transmission & Distribution-II", "Electrical Machine Design", "Industrial Management"] },
-      { semester: "Semester 7", subjects: ["Special Power Grid systems", "Control Systems", "Advanced PLC & SCADA", "Project Work", "Accounting Basics"] },
-      { semester: "Semester 8", subjects: ["Industrial Internship (Substation attachment)", "Thesis Viva Voce", "Project Evaluation"] }
+      { semester: "1st Year — 1st Semester", subjects: ["26711 – Basic Electricity", "26712 – Electrical Engineering Materials", "25711 – Bangla-I", "25712 – English-I", "25911 – Mathematics-I", "25912 – Physics-I", "21011 – Engineering Drawing", "25812 – Physical Education & Life Skill Development"] },
+      { semester: "1st Year — 2nd Semester", subjects: ["26721 – Electrical Circuits-I", "26722 – Electrical Engineering Drawing", "26811 – Basic Electronics", "25721 – Bangla-II", "25722 – English-II", "25921 – Mathematics-II", "25922 – Physics-II"] },
+      { semester: "2nd Year — 3rd Semester", subjects: ["26731 – Electrical Circuits-II", "26732 – Electrical Appliances", "26833 – Industrial Electronics", "28511 – Computer Office Application", "25931 – Mathematics-III", "25913 – Chemistry", "25811 – Social Science"] },
+      { semester: "2nd Year — 4th Semester", subjects: ["26741 – Electrical Installation, Planning and Estimating", "26742 – DC Machine", "26743 – Electrical Engineering Project-I", "26845 – Digital Electronics", "27044 – Applied Mechanics", "25841 – Accounting"] },
+      { semester: "3rd Year — 5th Semester", subjects: ["26751 – Generation of Electrical Power", "26752 – Electrical & Electronic Measurements-I", "26753 – Testing and Maintenance of Electrical Equipment", "26754 – Electrical Engineering Project-II", "26853 – Microprocessor & Microcontroller", "25851 – Principle of Marketing", "25852 – Industrial Management"] },
+      { semester: "3rd Year — 6th Semester", subjects: ["26761 – AC Machine-I", "26762 – Transmission and Distribution of Electrical Power-I", "26763 – Electrical & Electronic Measurements-II", "26842 – Communication Engineering", "28567 – Programming in C", "29041 – Environmental Studies"] },
+      { semester: "4th Year — 7th Semester", subjects: ["26771 – AC Machine-II", "26772 – Transmission and Distribution of Electrical Power-II", "26773 – Switchgear and Protection", "26774 – Electrical Engineering Project-III", "26875 – Automation Engineering & PLC", "25831 – Business Communication", "25853 – Innovation & Entrepreneurship"] },
+      { semester: "4th Year — 8th Semester", subjects: ["26781 – Industrial Attachment"] }
     ]
   },
   {
